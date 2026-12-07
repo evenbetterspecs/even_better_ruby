@@ -1,0 +1,119 @@
+# controllers cops
+
+EvenBetterRuby/RestfulActions:
+  Description: Controllers and routes only use the seven RESTful actions.
+  Enabled: true
+  Include:
+    - "**/app/controllers/**/*.rb"
+    - "**/config/routes.rb"
+    - "**/config/routes/**/*.rb"
+  AllowedActions: []
+
+EvenBetterRuby/ControllerNounName:
+  Description: Controllers are named after a resource (a noun), not a verb.
+  Enabled: true
+  # Heuristic: it reports but does not fail the run.
+  Severity: info
+  Include:
+    - "**/app/controllers/**/*.rb"
+  # The first word of the controller name => the noun to name the resource after.
+  # Left out on purpose because they are also common resource nouns: search, return, refund,
+  # login, print, test, export/import/upload/download (their plurals are fine anyway).
+  Verbs:
+    acknowledge: acknowledgement
+    activate: activation
+    apply: application
+    approve: approval
+    authorize: authorization
+    calculate: calculation
+    cancel: cancellation
+    check: check
+    confirm: confirmation
+    connect: connection
+    create: creation
+    deactivate: deactivation
+    delete: deletion
+    disable: disablement
+    disconnect: disconnection
+    downgrade: downgrade
+    enable: enablement
+    enroll: enrollment
+    fetch: fetch
+    generate: generation
+    insure: insurance
+    install: installation
+    logout: logout
+    mark: mark
+    merge: merge
+    notify: notification
+    process: processing
+    refresh: refresh
+    reject: rejection
+    reschedule: reschedule
+    resend: resend
+    reset: reset
+    retry: retry
+    run: run
+    schedule: schedule
+    send: delivery
+    split: split
+    subscribe: subscription
+    sync: sync
+    track: tracking
+    trigger: trigger
+    uninstall: uninstallation
+    unsubscribe: unsubscription
+    update: update
+    upgrade: upgrade
+    validate: validation
+    verify: verification
+
+EvenBetterRuby/ReachIntoData:
+  Description: Ask an object for what is in its serialized data instead of digging into it.
+  Enabled: true
+  # Heuristic: it reports but does not fail the run.
+  Severity: info
+  # Regexes matched against the attribute name. `_attributes$` and `^properties$` are left out:
+  # they are mostly attribute builders (`address_attributes.merge`) and API client objects (HubSpot).
+  DataAttributes:
+    - "_data$"
+    - "_settings$"
+    - "^settings$"
+    - "_metadata$"
+    - "^metadata$"
+    - "^infos?$"
+    - "_info$"
+    - "^extra$"
+  # Plain hashes and API responses, not objects that own their data.
+  AllowedReceivers:
+    - params
+    - payload
+    - response
+    - json
+    - body
+    - event
+    - job
+    - args
+    - options
+    - application
+
+EvenBetterRuby/GenericName:
+  Description: Name variables and parameters after what they hold.
+  Enabled: true
+  # Heuristic: it reports but does not fail the run.
+  Severity: info
+  # `item` is left out: it is the domain's name for line items (`shipment_items.each { |item| }`).
+  ForbiddenNames:
+    - row
+    - obj
+    - object
+    - data
+    - record
+    - elem
+    - element
+    - thing
+    - entry
+    - val
+    - res
+    - tmp
+    - temp

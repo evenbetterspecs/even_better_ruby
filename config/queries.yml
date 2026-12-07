@@ -1,0 +1,18 @@
+# queries cops
+EvenBetterRuby/QueryOutsideModel:
+  Description: A query that encodes a business rule is a named scope on the model.
+  Enabled: true
+  # No Severity here: it would override the chain offense's info severity. Other offenses fail the run.
+  # Queries already live here. Rake tasks are checked on purpose.
+  AllowedPaths:
+    - app/models
+    - app/queries
+    - app/finders
+    - db
+  # A fixed value on these columns (or `<name>_...`) is reported as personal data in code.
+  PersonalDataColumns:
+    - email
+    - phone
+    - mobile
+  # More `where`/`joins`/`merge`/`or` steps than this in one chain is reported as info.
+  MaxChain: 2

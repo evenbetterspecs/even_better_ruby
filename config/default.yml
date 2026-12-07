@@ -1,0 +1,22 @@
+# Even Better Ruby: deterministic code review rules for Ruby and Rails app code.
+# Specs are left to even_better_specs.
+inherit_from:
+  - predicates.yml
+  - controllers.yml
+  - size.yml
+  - queries.yml
+
+AllCops:
+  DisabledByDefault: true
+  NewCops: disable
+  SuggestExtensions: false
+  Include:
+    - "**/*.rb"
+    - "**/*.rake"
+  Exclude:
+    - "**/spec/**/*"
+    - "**/test/**/*"
+    - "**/db/schema.rb"
+    - "**/db/migrate/**/*"
+    - "**/vendor/**/*"
+    - "**/node_modules/**/*"

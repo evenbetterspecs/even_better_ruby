@@ -1,0 +1,70 @@
+# size cops
+# Standard disables every Metrics cop. They come back here, and with --diff they are reported when
+# any line inside the method or class changed. Thresholds were calibrated on a large Rails app
+# (25k methods): each one flags roughly the longest 4-9% of methods, which includes the methods a
+# reviewer asked to split.
+
+Metrics/MethodLength:
+  Enabled: true
+  # 7% of methods are longer (median 2, p90 9).
+  Max: 10
+  CountAsOne:
+    - array
+    - hash
+    - heredoc
+    - method_call
+
+Metrics/CyclomaticComplexity:
+  Enabled: true
+  # 4% of methods are above (median 2, p95 7).
+  Max: 7
+
+Metrics/AbcSize:
+  Enabled: true
+  # Judgement-heavy: it reports but does not fail the run. 9% of methods are above (median 5, p90 19);
+  # it is the only metric that catches short but dense methods.
+  Severity: info
+  Max: 20
+
+Metrics/PerceivedComplexity:
+  Enabled: true
+  # Judgement-heavy: it reports but does not fail the run. 3% of methods are above (median 2, p95 7).
+  Severity: info
+  Max: 8
+
+EvenBetterRuby/GrowingLargeFile:
+  Description: A class or module that is already long gets no new behaviour.
+  Enabled: true
+  # Judgement-heavy: it reports but does not fail the run. 4% of classes are longer (median 23, p95 170).
+  Severity: info
+  Max: 200
+  CountComments: false
+  CountAsOne:
+    - array
+    - hash
+    - heredoc
+    - method_call
+
+EvenBetterRuby/LongParameterList:
+  Description: Methods take few positional parameters; jobs take a record's id.
+  Enabled: true
+  # 0.5% of methods take more (95% take 0-2).
+  MaxPositional: 3
+  # 8% of jobs take more (median 2).
+  MaxJobArguments: 4
+
+EvenBetterRuby/DuplicateDomainLiteral:
+  Description: A snake_case string added in several files of a change belongs in a constant.
+  Enabled: true
+  Severity: info
+  MinLength: 8
+
+EvenBetterRuby/MissingSpec:
+  Description: A new file under app/ or lib/ comes with its spec.
+  Enabled: true
+  Exclude:
+    - "**/app/views/**/*"
+    - "**/app/assets/**/*"
+    - "**/app/javascript/**/*"
+    - "**/lib/tasks/**/*"
+    - "**/lib/generators/**/templates/**/*"

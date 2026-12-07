@@ -1,0 +1,37 @@
+# predicates cops
+EvenBetterRuby/PredicateOverLiteralComparison:
+  Description: Ask the object (`quote.linked?`) instead of comparing an attribute to a literal.
+  Enabled: true
+  Severity: warning
+  StateAttributes:
+    - state
+    - status
+  StateSuffixes:
+    - _state
+    - _status
+  NameAttributes:
+    - name
+    - type
+    - kind
+    - provider
+  # Regexps matched against the receiver: API objects (Stripe) that have no predicates.
+  AllowedReceivers:
+    - '(?i)stripe'
+    - 'intent\b'
+
+EvenBetterRuby/StateWriteOutsideModel:
+  Description: Change another object's state through an intention-revealing method on its model.
+  Enabled: true
+  Severity: warning
+  StateAttributes:
+    - state
+    - status
+  StateSuffixes:
+    - _state
+    - _status
+  FlagWrites: true
+
+EvenBetterRuby/EnumForStates:
+  Description: Back a state attribute with an `enum`, not a list constant and an inclusion validation.
+  Enabled: true
+  Severity: warning
