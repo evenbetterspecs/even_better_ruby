@@ -14,5 +14,5 @@ and this project follows [Semantic Versioning](https://semver.org/).
   `ControllerNounName` (info), `ReachIntoData` (info), `GenericName` (info), `GrowingLargeFile` (info),
   `LongParameterList`, `DuplicateDomainLiteral` (info, diff mode only), `MissingSpec` (diff mode only;
   skips a file whose methods are all private or protected).
-- RuboCop's `Metrics/MethodLength`, `Metrics/CyclomaticComplexity`, `Metrics/AbcSize` (info) and
+- RuboCop's `Metrics/MethodLength` (info), `Metrics/CyclomaticComplexity` (info), `Metrics/AbcSize` (info) and
   `Metrics/PerceivedComplexity` (info), reported when a changed line falls inside the method.

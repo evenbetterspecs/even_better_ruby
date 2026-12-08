@@ -6,7 +6,8 @@
 
 Metrics/MethodLength:
   Enabled: true
-  # 7% of methods are longer (median 2, p90 9).
+  # Judgement-heavy: it reports but does not fail the run. 7% of methods are longer (median 2, p90 9).
+  Severity: info
   Max: 10
   CountAsOne:
     - array
@@ -16,7 +17,8 @@ Metrics/MethodLength:
 
 Metrics/CyclomaticComplexity:
   Enabled: true
-  # 4% of methods are above (median 2, p95 7).
+  # Judgement-heavy: it reports but does not fail the run. 4% of methods are above (median 2, p95 7).
+  Severity: info
   Max: 7
 
 Metrics/AbcSize:

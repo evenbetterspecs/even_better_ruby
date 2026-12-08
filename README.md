@@ -38,8 +38,8 @@ Info offenses are judgement calls: they are reported but do not fail the run.
 | Don't dig into another object's serialized data (`shipment.shopify_order_data&.dig("shopify_order_id")` → `shipment.shopify_order_id`) | `EvenBetterRuby/ReachIntoData` | info |
 | Name values after what they hold, not `row`/`data`/`record`/`obj` | `EvenBetterRuby/GenericName` | info |
 | A query with a fixed value (state, flag, magic id, natural key, constant) or an SQL fragment is a named scope on the model; lookups by input stay. Personal data literals are flagged. Long query chains are info | `EvenBetterRuby/QueryOutsideModel` | yes (chains: info) |
-| Short methods | `Metrics/MethodLength` (`Max: 10`), `Metrics/CyclomaticComplexity` (`Max: 7`) | yes |
-| Simple methods | `Metrics/AbcSize` (`Max: 20`), `Metrics/PerceivedComplexity` (`Max: 8`) | info |
+| Short methods | `Metrics/MethodLength` (`Max: 10`) | info |
+| Simple methods | `Metrics/CyclomaticComplexity` (`Max: 7`), `Metrics/AbcSize` (`Max: 20`), `Metrics/PerceivedComplexity` (`Max: 8`) | info |
 | Don't grow a large class: put new behaviour in a new class | `EvenBetterRuby/GrowingLargeFile` (`Max: 200`) | info |
 | At most 3 positional parameters; a job takes at most 4 arguments (pass the record's id) | `EvenBetterRuby/LongParameterList` | yes |
 | The same domain string added in several files is a constant or enum (diff mode only) | `EvenBetterRuby/DuplicateDomainLiteral` | info |
