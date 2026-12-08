@@ -189,6 +189,22 @@ RSpec.describe EvenBetterRuby::CLI do
         expect(found).to be_empty
       end
 
+      it "skips a file whose methods are all private" do
+        concern = "module Showable\n  private\n\n  def render_it\n  end\n\n  protected def load_it\n  end\nend\n"
+
+        _, found, = run_in_repo([], committed: { "README" => "x" }, changed: { "app/controllers/concerns/showable.rb" => concern })
+
+        expect(found).to be_empty
+      end
+
+      it "reports a file with a public method among private ones" do
+        concern = "module Showable\n  def show\n  end\n\n  private\n\n  def render_it\n  end\nend\n"
+
+        _, found, = run_in_repo([], committed: { "README" => "x" }, changed: { "app/controllers/concerns/showable.rb" => concern })
+
+        expect(found).to eq(["app/controllers/concerns/showable.rb:1 EvenBetterRuby/MissingSpec"])
+      end
+
       it "skips a changed file that already existed" do
         _, found, = run_in_repo([], committed: { "app/services/refund.rb" => "class Refund\nend\n" },
                                     changed: { "app/services/refund.rb" => "class Refund\n  def call\n  end\nend\n" })

@@ -12,6 +12,7 @@ and this project follows [Semantic Versioning](https://semver.org/).
   `--all` for whole files.
 - Cops: `QueryOutsideModel` (long chains are info), `PredicateOverLiteralComparison`, `StateWriteOutsideModel`, `EnumForStates`, `RestfulActions`,
   `ControllerNounName` (info), `ReachIntoData` (info), `GenericName` (info), `GrowingLargeFile` (info),
-  `LongParameterList`, `DuplicateDomainLiteral` (info, diff mode only), `MissingSpec` (diff mode only).
+  `LongParameterList`, `DuplicateDomainLiteral` (info, diff mode only), `MissingSpec` (diff mode only;
+  skips a file whose methods are all private or protected).
 - RuboCop's `Metrics/MethodLength`, `Metrics/CyclomaticComplexity`, `Metrics/AbcSize` (info) and
   `Metrics/PerceivedComplexity` (info), reported when a changed line falls inside the method.
