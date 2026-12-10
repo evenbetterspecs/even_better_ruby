@@ -116,6 +116,74 @@ RSpec.describe RuboCop::Cop::EvenBetterRuby::PredicateOverLiteralComparison do
     )
   end
 
+  it "flags a state checked against a list constant with in? or include?" do
+    source = <<~RUBY
+      class TakeStandingUnitsForLabelWorker
+        def perform(shipment)
+          return wait_for_label(shipment) if shipment.label_state.in?(Shipment::PENDING_LABEL_STATES)
+          return unless Shipment::GENERATED_LABEL_STATES.include?(shipment.label_state)
+        end
+      end
+    RUBY
+
+    expect(offenses(source, path: "app/jobs/take_standing_units_for_label_worker.rb", field: "message")).to contain_exactly(
+      a_string_including("`shipment.label_pending?`"),
+      a_string_including("`shipment.label_generated?`")
+    )
+  end
+
+  it "names the predicate after a plain state and keeps safe navigation" do
+    source = <<~RUBY
+      class CloseQuote
+        def call(quote, shipment)
+          return if quote.state.in?(Quote::FINAL_STATES)
+          return if shipment&.label_state&.in?(Shipment::GENERATED_LABEL_STATES)
+          return if quote.status.in?(Quote::EXPIRED_STATUSES)
+        end
+      end
+    RUBY
+
+    expect(offenses(source, path: "app/services/close_quote.rb", field: "message")).to contain_exactly(
+      a_string_including("`quote.final?`"),
+      a_string_including("`shipment&.label_generated?`"),
+      a_string_including("`quote.expired?`")
+    )
+  end
+
+  it "flags an implicit state checked against a list inside a model" do
+    source = <<~RUBY
+      module ShipmentValidation
+        def is_label_generated?
+          return false if deleted?
+
+          label_state.in? ::Shipment::GENERATED_LABEL_STATES
+        end
+      end
+    RUBY
+
+    expect(offenses(source, field: "message")).to contain_exactly(a_string_including("`label_generated?`"))
+  end
+
+  it "accepts the predicate that wraps the list check and lists it cannot name" do
+    source = <<~RUBY
+      class Shipment < ApplicationRecord
+        def label_generated? = label_state.in?(GENERATED_LABEL_STATES)
+
+        def check(quote, role, params)
+          return if quote.state.in?(%w[linked superseded])
+          return if quote.state.in?(Quote::STATES)
+          return if quote.state.in?(Quote::States)
+          return if role.in?(ADMIN_ROLES)
+          return if ALLOWED_STATES.include?(params[:state])
+          return if ids.include?(quote.id)
+          return if quote.state.in?(states_for(quote))
+        end
+      end
+    RUBY
+
+    expect(offenses(source)).not_to include("EvenBetterRuby/PredicateOverLiteralComparison")
+  end
+
   it "flags an implicit state inside a model" do
     source = <<~RUBY
       class Quote < ApplicationRecord

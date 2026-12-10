@@ -8,6 +8,8 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `PredicateOverLiteralComparison` also flags a state checked against a list constant with `in?` or
+  `include?` (`shipment.label_state.in?(Shipment::GENERATED_LABEL_STATES)` → `shipment.label_generated?`).
 - `even_better_ruby` CLI: reports only lines changed since `HEAD` by default, `--diff=BASE` for another base,
   `--all` for whole files.
 - Cops: `QueryOutsideModel` (long chains are info), `PredicateOverLiteralComparison`, `StateWriteOutsideModel`, `EnumForStates`, `RestfulActions`,

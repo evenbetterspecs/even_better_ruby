@@ -15,6 +15,10 @@ module RuboCop
       #   receiver: the predicate goes on the object the name belongs to (`platform.shopify?`).
       #   `code` is left out: it is mostly HTTP codes. An STI `type == "Shipments::External"` is skipped.
       # - `<assoc>_id == Const.meth.id`: ask the association (`store.platform.shopify?`).
+      # - A state checked against a SCREAMING_CASE list constant, with `in?` or `include?`
+      #   (`shipment.label_state.in?(Shipment::GENERATED_LABEL_STATES)` → `shipment.label_generated?`).
+      #   The predicate is the attribute without `_state`/`_status`, then the constant without the
+      #   attribute's words and its `_STATES`/`_STATUSES` suffix. Literal arrays are not checked.
       #
       # The literal is a string, a symbol or a SCREAMING_CASE constant; it becomes the predicate
       # name (`"refund pending"` → `refund_pending?`, `Fulfillment::CANCELLED_NO_CHARGE` →
@@ -31,16 +35,23 @@ module RuboCop
       #   quote&.state != "superseded"
       #   store.platform.name == "Shopify"
       #   store.platform_id == Platform.shopify.id
+      #   shipment.label_state.in?(Shipment::GENERATED_LABEL_STATES)
+      #   Shipment::PENDING_LABEL_STATES.include?(shipment.label_state)
       #
       #   # good
       #   quote.linked?
       #   !quote&.superseded?
       #   store.platform.shopify?
+      #   shipment.label_generated?
+      #   shipment.label_pending?
       #
       #   def linked? = state == "linked"
+      #   def label_generated? = label_state.in?(GENERATED_LABEL_STATES)
       class PredicateOverLiteralComparison < Base
         MSG = "Ask the object: `%<predicate>s` (an enum gives it for free), not `%<source>s`."
-        RESTRICT_ON_SEND = %i[== !=].freeze
+        MSG_LIST = "Ask the object: `%<predicate>s` (add it to the model once if it is missing), not `%<source>s`."
+        RESTRICT_ON_SEND = %i[== != in? include?].freeze
+        LIST_SUFFIX = /(\A|_)(states|statuses)\z/
         PREDICATE_NAME = /\A[a-z_][a-z0-9_]*\z/
 
         def_node_matcher :attribute, "({send csend} $_ $_)"
@@ -50,18 +61,59 @@ module RuboCop
         def on_send(node)
           return if predicate_body?(node)
 
-          left = node.receiver
-          right = node.first_argument
-          return unless right
-
-          predicate = suggestion(left, right) || suggestion(right, left)
+          if node.method?(:in?) || node.method?(:include?)
+            predicate = membership_suggestion(node)
+            message = MSG_LIST
+          else
+            predicate = comparison_suggestion(node)
+            message = MSG
+          end
           return unless predicate
 
-          predicate = "!#{predicate}" if node.method?(:!=)
-          add_offense(node, message: format(MSG, predicate: predicate, source: node.source))
+          add_offense(node, message: format(message, predicate: predicate, source: node.source))
         end
+        alias on_csend on_send
 
         private
+
+        def comparison_suggestion(node)
+          left = node.receiver
+          right = node.first_argument
+          return unless left && right
+
+          predicate = suggestion(left, right) || suggestion(right, left)
+          predicate && node.method?(:!=) ? "!#{predicate}" : predicate
+        end
+
+        # `shipment.label_state.in?(Shipment::GENERATED_LABEL_STATES)` and
+        # `Shipment::GENERATED_LABEL_STATES.include?(shipment.label_state)` → `shipment.label_generated?`
+        def membership_suggestion(node)
+          return unless node.arguments.one?
+
+          attribute_node, list = node.method?(:in?) ? [node.receiver, node.first_argument] : [node.first_argument, node.receiver]
+          constant = list && screaming_const(list)&.to_s
+          return unless constant && constant == constant.upcase
+
+          attribute(attribute_node) do |receiver, method|
+            next if data?(receiver) || !state_attribute?(method)
+
+            name = list_predicate_name(method, constant)
+            next unless name
+
+            dot = attribute_node.csend_type? ? "&." : "."
+            implicit?(receiver) ? "#{name}?" : "#{receiver.source}#{dot}#{name}?"
+          end
+        end
+
+        # `label_state` + `GENERATED_LABEL_STATES` → `label_generated`; `state` + `FINAL_STATES` → `final`.
+        def list_predicate_name(method, constant)
+          stem = method.to_s.sub(/_?(state|status)\z/, "").split("_")
+          rest = constant.downcase.sub(LIST_SUFFIX, "").split("_") - stem
+          return if rest.empty?
+
+          name = (stem + rest).join("_")
+          name if PREDICATE_NAME.match?(name)
+        end
 
         def suggestion(attribute_node, literal_node)
           return association_suggestion(attribute_node, literal_node) if association_id(literal_node)

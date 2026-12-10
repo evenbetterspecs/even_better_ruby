@@ -30,7 +30,7 @@ Info offenses are judgement calls: they are reported but do not fail the run.
 
 | Rule | Cop | Fails the run |
 |---|---|---|
-| Ask the object, don't compare its state or name to a literal (`quote.state == "linked"` → `quote.linked?`, `platform.name == "Shopify"` → `platform.shopify?`, `platform_id == Platform.shopify.id` → `platform.shopify?`) | `EvenBetterRuby/PredicateOverLiteralComparison` | yes |
+| Ask the object, don't compare its state or name to a literal (`quote.state == "linked"` → `quote.linked?`, `platform.name == "Shopify"` → `platform.shopify?`, `platform_id == Platform.shopify.id` → `platform.shopify?`, `label_state.in?(GENERATED_LABEL_STATES)` → `label_generated?`) | `EvenBetterRuby/PredicateOverLiteralComparison` | yes |
 | Change another object's state through a method named after why (`row.update!(state: "refund_pending")` → `row.refund_pending!`) | `EvenBetterRuby/StateWriteOutsideModel` | yes |
 | A list of states validated by inclusion is an `enum` | `EvenBetterRuby/EnumForStates` | yes |
 | Controllers have only the 7 RESTful actions; routes point only at them | `EvenBetterRuby/RestfulActions` | yes |
