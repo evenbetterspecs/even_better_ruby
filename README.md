@@ -34,6 +34,7 @@ Info offenses are judgement calls: they are reported but do not fail the run.
 | Change another object's state through a method named after why (`row.update!(state: "refund_pending")` → `row.refund_pending!`) | `EvenBetterRuby/StateWriteOutsideModel` | yes |
 | A list of states validated by inclusion is an `enum` | `EvenBetterRuby/EnumForStates` | yes |
 | Controllers have only the 7 RESTful actions; routes point only at them | `EvenBetterRuby/RestfulActions` | yes |
+| Every route has a name (`as:` on a route with a `:id`-style segment), so code uses its helper | `EvenBetterRuby/NamedRoute` | yes |
 | Controller names are nouns (`SyncProductVariantsController` → `ProductVariantSyncsController`) | `EvenBetterRuby/ControllerNounName` | info |
 | Don't dig into another object's serialized data (`shipment.shopify_order_data&.dig("shopify_order_id")` → `shipment.shopify_order_id`) | `EvenBetterRuby/ReachIntoData` | info |
 | Name values after what they hold, not `row`/`data`/`record`/`obj` | `EvenBetterRuby/GenericName` | info |

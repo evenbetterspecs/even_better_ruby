@@ -125,7 +125,7 @@ RSpec.describe RuboCop::Cop::EvenBetterRuby::RestfulActions do
       end
     RUBY
 
-    expect(offenses(source, path: "config/routes.rb")).to eq(["EvenBetterRuby/RestfulActions"] * 6)
+    expect(offenses(source, path: "config/routes.rb") - ["EvenBetterRuby/NamedRoute"]).to eq(["EvenBetterRuby/RestfulActions"] * 6)
   end
 
   it "accepts routes to RESTful actions" do
@@ -145,6 +145,6 @@ RSpec.describe RuboCop::Cop::EvenBetterRuby::RestfulActions do
       end
     RUBY
 
-    expect(offenses(source, path: "config/routes/api_v1.rb")).to be_empty
+    expect(offenses(source, path: "config/routes/api_v1.rb") - ["EvenBetterRuby/NamedRoute"]).to be_empty
   end
 end

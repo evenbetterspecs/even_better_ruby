@@ -9,6 +9,13 @@ EvenBetterRuby/RestfulActions:
     - "**/config/routes/**/*.rb"
   AllowedActions: []
 
+EvenBetterRuby/NamedRoute:
+  Description: Every route has a name, so code uses its helper instead of building the path.
+  Enabled: true
+  Include:
+    - "**/config/routes.rb"
+    - "**/config/routes/**/*.rb"
+
 EvenBetterRuby/ControllerNounName:
   Description: Controllers are named after a resource (a noun), not a verb.
   Enabled: true
