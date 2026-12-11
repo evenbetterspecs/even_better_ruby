@@ -6,8 +6,11 @@ and this project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-11
+
 ### Added
 
+- `RELEASING.md` with the release steps.
 - `PredicateOverLiteralComparison` also flags a state checked against a list constant with `in?` or
   `include?` (`shipment.label_state.in?(Shipment::GENERATED_LABEL_STATES)` → `shipment.label_generated?`).
 - `even_better_ruby` CLI: reports only lines changed since `HEAD` by default, `--diff=BASE` for another base,
